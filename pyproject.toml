@@ -66,6 +66,9 @@ fail_under = 95
 show_missing = true
 
 [dependency-groups]
+bundle = [
+    "pyinstaller>=6.22.3",
+]
 dev = [
     "openapi-spec-validator>=0.9.0",
     "pytest>=9.2.0",
