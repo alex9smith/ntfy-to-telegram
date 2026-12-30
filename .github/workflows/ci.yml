@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The auto-merge job starts this on main, because a merge made by its token doesn't count as a push.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -50,7 +52,7 @@ jobs:
         run: uv run --no-project python -m scripts.check_image ntfy-to-telegram
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [check, image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -80,3 +82,32 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:sha-${{ steps.sha.outputs.short }}
+
+  auto-merge:
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    needs: [check, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # A Docker update with no type is a rebuild of the same version, which only changes the digest.
+      - name: Merge minor and patch updates, then publish
+        if: >-
+          steps.metadata.outputs.package-ecosystem != 'github_actions' && (
+            steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+            steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+            (steps.metadata.outputs.package-ecosystem == 'docker' && steps.metadata.outputs.update-type == '')
+          )
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr merge "$PR" --merge --match-head-commit "$HEAD"
+          gh workflow run ci.yml --ref main

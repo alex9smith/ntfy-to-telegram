@@ -116,6 +116,10 @@ Images are published to the GitHub Container Registry:
 - Each push to `main` that passes CI publishes an amd64 image, tagged `latest` and with the commit, such as `sha-1a2b3c4`.
 - Pushing a tag such as `v0.1.0` publishes that version, for amd64 and arm64.
 
+### Updates
+
+Dependabot checks for updates every week. Minor and patch updates to the Python packages and Docker base images merge themselves once CI passes, and publish a new image. Major updates, and all updates to GitHub Actions, wait to be merged by hand.
+
 ## Licence
 
 [MIT](LICENCE). The emoji short codes come from [gemoji](THIRD_PARTY_NOTICES.md).
