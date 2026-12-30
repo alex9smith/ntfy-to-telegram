@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import TYPE_CHECKING
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from pydantic import BaseModel
 from starlette.requests import Request  # noqa: TC002 # FastAPI reads it from annotations.
 
@@ -19,6 +19,7 @@ from ntfy_to_telegram.message import (
     request_from_json,
     request_from_parameters,
 )
+from ntfy_to_telegram.openapi import ERRORS, JSON_BODY, TEXT_BODY, complete_openapi
 from ntfy_to_telegram.telegram import (
     MessageRejectedError,
     RateLimitedError,
@@ -104,6 +105,8 @@ def create_app(settings: Settings, telegram: TelegramClient | None = None) -> Fa
     app.middleware("http")(_log_request)
     add_error_handlers(app)
 
+    publisher = APIRouter(tags=["publish"], responses=ERRORS)
+
     async def publish(request: PublishRequest) -> Message:
         check_topic(settings, request.topic)
         message = create_message(request)
@@ -115,16 +118,20 @@ def create_app(settings: Settings, telegram: TelegramClient | None = None) -> Fa
         """Report that the service is up. This doesn't contact Telegram."""
         return Health(healthy=True)
 
-    @app.put("/", operation_id="putJson", tags=["publish"], response_model_exclude_none=True)
-    @app.post("/", operation_id="publishJson", tags=["publish"], response_model_exclude_none=True)
+    @publisher.put(
+        "/", operation_id="putJson", openapi_extra=JSON_BODY, response_model_exclude_none=True
+    )
+    @publisher.post(
+        "/", operation_id="postJson", openapi_extra=JSON_BODY, response_model_exclude_none=True
+    )
     async def publish_json(request: Request) -> Message:
         """Publish a message as JSON."""
         check_token(settings, request)
         return await publish(request_from_json(await _read_body(request)))
 
-    @app.get("/{topic}/publish", tags=["publish"], response_model_exclude_none=True)
-    @app.get("/{topic}/send", tags=["publish"], response_model_exclude_none=True)
-    @app.get("/{topic}/trigger", tags=["publish"], response_model_exclude_none=True)
+    @publisher.get("/{topic}/publish", operation_id="getPublish", response_model_exclude_none=True)
+    @publisher.get("/{topic}/send", operation_id="getSend", response_model_exclude_none=True)
+    @publisher.get("/{topic}/trigger", operation_id="getTrigger", response_model_exclude_none=True)
     async def publish_by_get(topic: str, request: Request) -> Message:
         """Publish a message with a GET request, for webhooks that can't send anything else."""
         check_token(settings, request)
@@ -132,8 +139,18 @@ def create_app(settings: Settings, telegram: TelegramClient | None = None) -> Fa
             request_from_parameters(topic, b"", request.headers, request.query_params)
         )
 
-    @app.put("/{topic}", tags=["publish"], response_model_exclude_none=True)
-    @app.post("/{topic}", tags=["publish"], response_model_exclude_none=True)
+    @publisher.put(
+        "/{topic}",
+        operation_id="putText",
+        openapi_extra=TEXT_BODY,
+        response_model_exclude_none=True,
+    )
+    @publisher.post(
+        "/{topic}",
+        operation_id="postText",
+        openapi_extra=TEXT_BODY,
+        response_model_exclude_none=True,
+    )
     async def publish_text(topic: str, request: Request) -> Message:
         """Publish a message whose text is the request's body."""
         check_token(settings, request)
@@ -142,8 +159,18 @@ def create_app(settings: Settings, telegram: TelegramClient | None = None) -> Fa
             request_from_parameters(topic, body, request.headers, request.query_params)
         )
 
-    @app.put("/{topic}/{sequence_id}", tags=["publish"], response_model_exclude_none=True)
-    @app.post("/{topic}/{sequence_id}", tags=["publish"], response_model_exclude_none=True)
+    @publisher.put(
+        "/{topic}/{sequence_id}",
+        operation_id="putInSequence",
+        openapi_extra=TEXT_BODY,
+        response_model_exclude_none=True,
+    )
+    @publisher.post(
+        "/{topic}/{sequence_id}",
+        operation_id="postInSequence",
+        openapi_extra=TEXT_BODY,
+        response_model_exclude_none=True,
+    )
     async def publish_in_sequence(topic: str, sequence_id: str, request: Request) -> Message:
         """Publish a message with a sequence ID. An update arrives as a new message."""
         check_token(settings, request)
@@ -152,4 +179,6 @@ def create_app(settings: Settings, telegram: TelegramClient | None = None) -> Fa
             request_from_parameters(topic, body, request.headers, request.query_params, sequence_id)
         )
 
+    app.include_router(publisher)
+    complete_openapi(app)
     return app

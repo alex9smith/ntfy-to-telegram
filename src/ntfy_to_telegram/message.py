@@ -85,17 +85,19 @@ class PublishRequest(BaseModel):
 
     topic: str = Field(pattern=TOPIC_PATTERN, examples=["alerts"])
     message: str = Field(default="", description="`triggered` if empty.")
-    title: str | None = Field(default=None, max_length=1024)
-    priority: Annotated[int, BeforeValidator(_parse_priority), Field(ge=1, le=5)] | None = Field(
+    title: str | None = Field(default=None, max_length=1024, description="Shown in bold.")
+    priority: Annotated[int, Field(ge=1, le=5), BeforeValidator(_parse_priority)] | None = Field(
         default=None,
         description="From 1 (min) to 5 (max). 1 and 2 are delivered silently.",
     )
     tags: Annotated[list[str], BeforeValidator(_parse_tags), AfterValidator(_check_tags_size)] = (
         Field(default=[], description="Emoji short codes become emojis.")
     )
-    markdown: bool = False
+    markdown: bool = Field(default=False, description="Format the message as Markdown.")
     click: str | None = Field(default=None, description="A URL to open, shown as a button.")
-    actions: Annotated[list[Action], BeforeValidator(_parse_actions), Field(max_length=3)] = []
+    actions: Annotated[list[Action], Field(max_length=3), BeforeValidator(_parse_actions)] = Field(
+        default=[], description="Up to three. `view` and `copy` become buttons."
+    )
     attach: HttpAddress | None = Field(default=None, description="The URL of a file to link to.")
     filename: str | None = Field(default=None, description="A name for the file in `attach`.")
     icon: HttpAddress | None = Field(default=None, description="Accepted, but not shown.")
