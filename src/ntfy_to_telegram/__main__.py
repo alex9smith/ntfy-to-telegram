@@ -43,7 +43,7 @@ def serve() -> int:
         logger.warning("Anyone who can reach this service can publish. Set AUTH_TOKEN to stop that")
 
     uvicorn.run(
-        create_app(),
+        create_app(settings),
         host="0.0.0.0",  # noqa: S104 # It runs in a container.
         port=settings.port,
         access_log=False,  # The app logs requests itself, without their URLs.
