@@ -15,12 +15,12 @@ It keeps no state: a request succeeds once Telegram has accepted the message, an
 
 1. Create a bot with [@BotFather](https://t.me/BotFather), which gives you its token.
 2. Send your bot a message, then open `https://api.telegram.org/bot<token>/getUpdates` and find `chat.id` in the response. For a group, add the bot to it first.
-3. Build the image and start the service. This `compose.yaml` runs it with as few permissions as possible:
+3. Start the service. This `compose.yaml` runs it with as few permissions as possible:
 
    ```yaml
    services:
      ntfy-to-telegram:
-       build: https://github.com/alex9smith/ntfy-to-telegram.git
+       image: ghcr.io/alex9smith/ntfy-to-telegram:latest
        restart: unless-stopped
        read_only: true
        cap_drop: [ALL]
@@ -111,7 +111,10 @@ docker build --tag ntfy-to-telegram .
 uv run python -m scripts.check_image ntfy-to-telegram
 ```
 
-Pushing a tag such as `v0.1.0` publishes the image to the GitHub Container Registry, for amd64 and arm64.
+Images are published to the GitHub Container Registry:
+
+- Each push to `main` that passes CI publishes an amd64 image, tagged `latest` and with the commit, such as `sha-1a2b3c4`.
+- Pushing a tag such as `v0.1.0` publishes that version, for amd64 and arm64.
 
 ## Licence
 
