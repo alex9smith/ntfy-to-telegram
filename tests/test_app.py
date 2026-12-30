@@ -1,14 +1,9 @@
 from importlib.metadata import version
 
-import pytest
 from fastapi.testclient import TestClient
 
 from ntfy_to_telegram.app import create_app
-
-
-@pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app(), raise_server_exceptions=False)
+from ntfy_to_telegram.config import Settings
 
 
 def test_health(client: TestClient) -> None:
@@ -34,7 +29,7 @@ def test_wrong_method_is_an_ntfy_error(client: TestClient) -> None:
 
 
 def test_unexpected_error_is_an_ntfy_error() -> None:
-    app = create_app()
+    app = create_app(Settings())
 
     @app.get("/broken")
     async def broken() -> None:
