@@ -1,0 +1,2419 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ntfy-to-telegram",
+    "description": "An ntfy-compatible publish API that forwards messages to Telegram.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Report that the service is up. This doesn't contact Telegram.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "put": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish Json",
+        "description": "Publish a message as JSON.",
+        "operationId": "putJson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      },
+      "post": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish Json",
+        "description": "Publish a message as JSON.",
+        "operationId": "postJson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    },
+    "/{topic}/trigger": {
+      "get": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish By Get",
+        "description": "Publish a message with a GET request, for webhooks that can't send anything else.",
+        "operationId": "getTrigger",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    },
+    "/{topic}/send": {
+      "get": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish By Get",
+        "description": "Publish a message with a GET request, for webhooks that can't send anything else.",
+        "operationId": "getSend",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    },
+    "/{topic}/publish": {
+      "get": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish By Get",
+        "description": "Publish a message with a GET request, for webhooks that can't send anything else.",
+        "operationId": "getPublish",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    },
+    "/{topic}": {
+      "post": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish Text",
+        "description": "Publish a message whose text is the request's body.",
+        "operationId": "postText",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "description": "The message. `triggered` is sent if it is empty.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      },
+      "put": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish Text",
+        "description": "Publish a message whose text is the request's body.",
+        "operationId": "putText",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "description": "The message. `triggered` is sent if it is empty.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    },
+    "/{topic}/{sequence_id}": {
+      "post": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish In Sequence",
+        "description": "Publish a message with a sequence ID. An update arrives as a new message.",
+        "operationId": "postInSequence",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "name": "sequence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sequence Id",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "description": "The message. `triggered` is sent if it is empty.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      },
+      "put": {
+        "tags": [
+          "publish"
+        ],
+        "summary": "Publish In Sequence",
+        "description": "Publish a message with a sequence ID. An update arrives as a new message.",
+        "operationId": "putInSequence",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "name": "sequence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sequence Id",
+              "pattern": "^[-_A-Za-z0-9]{1,64}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/header-message"
+          },
+          {
+            "$ref": "#/components/parameters/query-message"
+          },
+          {
+            "$ref": "#/components/parameters/header-title"
+          },
+          {
+            "$ref": "#/components/parameters/query-title"
+          },
+          {
+            "$ref": "#/components/parameters/header-priority"
+          },
+          {
+            "$ref": "#/components/parameters/query-priority"
+          },
+          {
+            "$ref": "#/components/parameters/header-tags"
+          },
+          {
+            "$ref": "#/components/parameters/query-tags"
+          },
+          {
+            "$ref": "#/components/parameters/header-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/query-markdown"
+          },
+          {
+            "$ref": "#/components/parameters/header-click"
+          },
+          {
+            "$ref": "#/components/parameters/query-click"
+          },
+          {
+            "$ref": "#/components/parameters/header-actions"
+          },
+          {
+            "$ref": "#/components/parameters/query-actions"
+          },
+          {
+            "$ref": "#/components/parameters/header-attach"
+          },
+          {
+            "$ref": "#/components/parameters/query-attach"
+          },
+          {
+            "$ref": "#/components/parameters/header-filename"
+          },
+          {
+            "$ref": "#/components/parameters/query-filename"
+          },
+          {
+            "$ref": "#/components/parameters/header-icon"
+          },
+          {
+            "$ref": "#/components/parameters/query-icon"
+          },
+          {
+            "$ref": "#/components/parameters/header-sequence-id"
+          },
+          {
+            "$ref": "#/components/parameters/query-sequence-id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The topic is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 128 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Telegram's rate limit was reached. `Retry-After` says how long to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Telegram refused the message, or could not be reached after several attempts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "description": "The message. `triggered` is sent if it is empty.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "basic": []
+          },
+          {
+            "query": []
+          },
+          {}
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Set by the server."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "view",
+              "http",
+              "broadcast",
+              "copy"
+            ],
+            "title": "Action",
+            "description": "Only `view` and `copy` become buttons in Telegram."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Label"
+          },
+          "clear": {
+            "type": "boolean",
+            "title": "Clear",
+            "default": false
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Required by `view` and `http`."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Required by `copy`."
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "extras": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "label"
+        ],
+        "title": "Action"
+      },
+      "Attachment": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "Attachment"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "integer",
+            "title": "Code"
+          },
+          "http": {
+            "type": "integer",
+            "title": "Http"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "http",
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Health": {
+        "properties": {
+          "healthy": {
+            "type": "boolean",
+            "title": "Healthy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "healthy"
+        ],
+        "title": "Health"
+      },
+      "Message": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "sequence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequence Id"
+          },
+          "time": {
+            "type": "integer",
+            "title": "Time",
+            "description": "Unix time in seconds."
+          },
+          "event": {
+            "type": "string",
+            "const": "message",
+            "title": "Event",
+            "default": "message"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "click": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Click"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Action"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actions"
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attachment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "text/markdown"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "time",
+          "topic",
+          "message"
+        ],
+        "title": "Message",
+        "description": "A published message, as ntfy returns it. Fields that aren't set are left out."
+      },
+      "ActionInput": {
+        "properties": {
+          "id": {
+            "description": "Set by the server.",
+            "title": "Id",
+            "type": "string"
+          },
+          "action": {
+            "description": "Only `view` and `copy` become buttons in Telegram.",
+            "enum": [
+              "view",
+              "http",
+              "broadcast",
+              "copy"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "clear": {
+            "default": false,
+            "title": "Clear",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required by `view` and `http`.",
+            "title": "Url"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Required by `copy`.",
+            "title": "Value"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Method"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Headers"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Body"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Intent"
+          },
+          "extras": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Extras"
+          }
+        },
+        "required": [
+          "action",
+          "label"
+        ],
+        "title": "Action",
+        "type": "object"
+      },
+      "PublishRequest": {
+        "description": "What a publisher can set, whether by JSON, headers or query parameters.",
+        "properties": {
+          "topic": {
+            "examples": [
+              "alerts"
+            ],
+            "pattern": "^[-_A-Za-z0-9]{1,64}$",
+            "title": "Topic",
+            "type": "string"
+          },
+          "message": {
+            "default": "",
+            "description": "`triggered` if empty.",
+            "title": "Message",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Shown in bold.",
+            "title": "Title"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "From 1 (min) to 5 (max). 1 and 2 are delivered silently.",
+            "title": "Priority"
+          },
+          "tags": {
+            "default": [],
+            "description": "Emoji short codes become emojis.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "markdown": {
+            "default": false,
+            "description": "Format the message as Markdown.",
+            "title": "Markdown",
+            "type": "boolean"
+          },
+          "click": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A URL to open, shown as a button.",
+            "title": "Click"
+          },
+          "actions": {
+            "default": [],
+            "description": "Up to three. `view` and `copy` become buttons.",
+            "items": {
+              "$ref": "#/components/schemas/ActionInput"
+            },
+            "maxItems": 3,
+            "title": "Actions",
+            "type": "array"
+          },
+          "attach": {
+            "anyOf": [
+              {
+                "pattern": "^https?://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The URL of a file to link to.",
+            "title": "Attach"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A name for the file in `attach`.",
+            "title": "Filename"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "pattern": "^https?://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Accepted, but not shown.",
+            "title": "Icon"
+          },
+          "sequence_id": {
+            "anyOf": [
+              {
+                "pattern": "^[-_A-Za-z0-9]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Returned, but an update arrives as a new message.",
+            "title": "Sequence Id"
+          },
+          "delay": {
+            "anyOf": [
+              {
+                "description": "Not supported. Requests that set it fail.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delay"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "description": "Not supported. Requests that set it fail.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "call": {
+            "anyOf": [
+              {
+                "description": "Not supported. Requests that set it fail.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Call"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "description": "Not supported. Requests that set it fail.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Template"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "PublishRequest",
+        "type": "object"
+      }
+    },
+    "parameters": {
+      "header-message": {
+        "name": "X-Message",
+        "in": "header",
+        "required": false,
+        "description": "`triggered` if empty. Also accepted as `message`, `m`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-message": {
+        "name": "message",
+        "in": "query",
+        "required": false,
+        "description": "`triggered` if empty. Also accepted as `x-message`, `m`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-title": {
+        "name": "X-Title",
+        "in": "header",
+        "required": false,
+        "description": "Shown in bold. Also accepted as `title`, `t`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-title": {
+        "name": "title",
+        "in": "query",
+        "required": false,
+        "description": "Shown in bold. Also accepted as `x-title`, `t`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-priority": {
+        "name": "X-Priority",
+        "in": "header",
+        "required": false,
+        "description": "From 1 (min) to 5 (max). 1 and 2 are delivered silently. Also accepted as `priority`, `prio`, `p`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "min",
+            "low",
+            "default",
+            "high",
+            "max",
+            "urgent"
+          ]
+        }
+      },
+      "query-priority": {
+        "name": "priority",
+        "in": "query",
+        "required": false,
+        "description": "From 1 (min) to 5 (max). 1 and 2 are delivered silently. Also accepted as `x-priority`, `prio`, `p`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "min",
+            "low",
+            "default",
+            "high",
+            "max",
+            "urgent"
+          ]
+        }
+      },
+      "header-tags": {
+        "name": "X-Tags",
+        "in": "header",
+        "required": false,
+        "description": "Emoji short codes become emojis. Also accepted as `tags`, `tag`, `ta`.",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "warning,backup"
+          ]
+        }
+      },
+      "query-tags": {
+        "name": "tags",
+        "in": "query",
+        "required": false,
+        "description": "Emoji short codes become emojis. Also accepted as `x-tags`, `tag`, `ta`.",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "warning,backup"
+          ]
+        }
+      },
+      "header-markdown": {
+        "name": "X-Markdown",
+        "in": "header",
+        "required": false,
+        "description": "Format the message as Markdown. Also accepted as `markdown`, `md`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "yes",
+            "true",
+            "0",
+            "no",
+            "false"
+          ]
+        }
+      },
+      "query-markdown": {
+        "name": "markdown",
+        "in": "query",
+        "required": false,
+        "description": "Format the message as Markdown. Also accepted as `x-markdown`, `md`.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "1",
+            "yes",
+            "true",
+            "0",
+            "no",
+            "false"
+          ]
+        }
+      },
+      "header-click": {
+        "name": "X-Click",
+        "in": "header",
+        "required": false,
+        "description": "A URL to open, shown as a button. Also accepted as `click`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-click": {
+        "name": "click",
+        "in": "query",
+        "required": false,
+        "description": "A URL to open, shown as a button. Also accepted as `x-click`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-actions": {
+        "name": "X-Actions",
+        "in": "header",
+        "required": false,
+        "description": "Up to three. `view` and `copy` become buttons. Also accepted as `actions`, `action`.",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "view, Open logs, https://example.com/logs"
+          ]
+        }
+      },
+      "query-actions": {
+        "name": "actions",
+        "in": "query",
+        "required": false,
+        "description": "Up to three. `view` and `copy` become buttons. Also accepted as `x-actions`, `action`.",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "view, Open logs, https://example.com/logs"
+          ]
+        }
+      },
+      "header-attach": {
+        "name": "X-Attach",
+        "in": "header",
+        "required": false,
+        "description": "The URL of a file to link to. Also accepted as `attach`, `a`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-attach": {
+        "name": "attach",
+        "in": "query",
+        "required": false,
+        "description": "The URL of a file to link to. Also accepted as `x-attach`, `a`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-filename": {
+        "name": "X-Filename",
+        "in": "header",
+        "required": false,
+        "description": "A name for the file in `attach`. Also accepted as `filename`, `file`, `f`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-filename": {
+        "name": "filename",
+        "in": "query",
+        "required": false,
+        "description": "A name for the file in `attach`. Also accepted as `x-filename`, `file`, `f`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-icon": {
+        "name": "X-Icon",
+        "in": "header",
+        "required": false,
+        "description": "Accepted, but not shown. Also accepted as `icon`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-icon": {
+        "name": "icon",
+        "in": "query",
+        "required": false,
+        "description": "Accepted, but not shown. Also accepted as `x-icon`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "header-sequence-id": {
+        "name": "X-Sequence-Id",
+        "in": "header",
+        "required": false,
+        "description": "Returned, but an update arrives as a new message. Also accepted as `sequence-id`, `sid`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "query-sequence-id": {
+        "name": "sequence-id",
+        "in": "query",
+        "required": false,
+        "description": "Returned, but an update arrives as a new message. Also accepted as `x-sequence-id`, `sid`.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "The access token is the password. Any username is accepted."
+      },
+      "query": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "auth",
+        "description": "The value of an `Authorization` header, in URL-safe base64."
+      }
+    }
+  }
+}
