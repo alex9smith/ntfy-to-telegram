@@ -1,0 +1,75 @@
+[project]
+name = "ntfy-to-telegram"
+version = "0.1.0"
+description = "A service with an ntfy-compatible publish API that forwards messages to Telegram"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENCE"]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.170.8",
+    "httpx2>=2.18.4",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "starlette>=1.11.2",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+ntfy-to-telegram = "ntfy_to_telegram.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.14.0"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # Conflicts with the formatter.
+    "CPY",    # The licence is in LICENCE.
+    "D1",     # Docstrings are written where they add something.
+    "D203",   # Conflicts with D211.
+    "D213",   # Conflicts with D212.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "PLR2004", # Tests compare against literal values.
+    "S101",    # Tests use assert.
+    "S105",    # Tests use fake secrets.
+    "S106",    # Tests use fake secrets.
+]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+filterwarnings = ["error"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["ntfy_to_telegram"]
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:"]
+fail_under = 95
+show_missing = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
