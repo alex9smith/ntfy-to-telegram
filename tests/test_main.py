@@ -1,14 +1,11 @@
 import logging
-from typing import TYPE_CHECKING
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
 from unittest.mock import Mock
 
-import httpx2
 import pytest
 
 from ntfy_to_telegram import __main__ as cli
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 
 def run(monkeypatch: pytest.MonkeyPatch, *args: str) -> int | str | None:
@@ -56,20 +53,18 @@ def test_invalid_settings_are_reported_without_values(
     assert "misplaced-secret" not in output
 
 
-def _respond(status: int) -> Callable[..., httpx2.Response]:
-    return lambda *_args, **_kwargs: httpx2.Response(status)
+@pytest.mark.parametrize(("status", "exit_code"), [(200, 0), (503, 1)])
+def test_healthcheck(monkeypatch: pytest.MonkeyPatch, status: int, exit_code: int) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # The name that the base class looks for.
+            self.send_response(status if self.path == "/v1/health" else 404)
+            self.end_headers()
 
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            pass
 
-def _refuse(*_args: object, **_kwargs: object) -> httpx2.Response:
-    msg = "refused"
-    raise httpx2.ConnectError(msg)
-
-
-@pytest.mark.parametrize(
-    ("get", "exit_code"), [(_respond(200), 0), (_respond(503), 1), (_refuse, 1)]
-)
-def test_healthcheck(
-    monkeypatch: pytest.MonkeyPatch, get: Callable[..., httpx2.Response], exit_code: int
-) -> None:
-    monkeypatch.setattr("httpx2.get", get)
-    assert run(monkeypatch, "healthcheck") == exit_code
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        Thread(target=server.handle_request, daemon=True).start()
+        monkeypatch.setenv("PORT", str(server.server_port))
+        assert run(monkeypatch, "healthcheck") == exit_code
+    assert run(monkeypatch, "healthcheck") == 1  # Nothing is listening now.
